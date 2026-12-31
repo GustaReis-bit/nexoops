@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+packages/backend/src/generated
+.git
+.github
+docs

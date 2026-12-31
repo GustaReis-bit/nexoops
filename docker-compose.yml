@@ -1,0 +1,117 @@
+name: nexoops
+
+x-service: &service
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql://${POSTGRES_USER:-nexoops}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@postgres:5432/${POSTGRES_DB:-nexoops}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}@redis:6379
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nexoops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:-nexoops}
+    volumes: [postgres-data:/var/lib/postgresql]
+    networks: [data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env}
+    # noeviction é exigência do BullMQ: descartar chaves corromperia as filas.
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDISCLI_AUTH" --appendonly yes --maxmemory-policy noeviction
+    volumes: [redis-data:/data]
+    networks: [data]
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    <<: *service
+    restart: 'no'
+    build: { context: ., dockerfile: infrastructure/docker/Dockerfile, target: migrate }
+    environment: *backend-env
+    networks: [data]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *service
+    build: { context: ., dockerfile: infrastructure/docker/Dockerfile, target: api }
+    environment:
+      <<: *backend-env
+      API_PORT: 3000
+      WEB_ORIGIN: http://localhost:8080
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+    ports: ['127.0.0.1:3000:3000']
+    networks: [data, frontend]
+    depends_on: &backend-dependencies
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/health/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  worker:
+    <<: *service
+    build: { context: ., dockerfile: infrastructure/docker/Dockerfile, target: worker }
+    environment:
+      <<: *backend-env
+      WORKER_PORT: 3001
+    # Fica fora da rede da API e do frontend. A saída para a internet passa só por "egress".
+    networks: [data, egress]
+    depends_on: *backend-dependencies
+    stop_grace_period: 45s
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3001/health/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  web:
+    <<: *service
+    build: { context: ., dockerfile: infrastructure/docker/Dockerfile, target: web }
+    ports: ['127.0.0.1:8080:8080']
+    networks: [frontend]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+networks:
+  # Sem rota para fora: PostgreSQL e Redis não acessam a internet nem são publicados no host.
+  data: { internal: true }
+  frontend: {}
+  egress: {}
+
+volumes:
+  postgres-data: {}
+  redis-data: {}

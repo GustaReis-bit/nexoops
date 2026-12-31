@@ -1,0 +1,11 @@
+# Publica PostgreSQL e Redis em localhost para rodar os apps fora do Docker. Use: pnpm infra:up
+services:
+  postgres:
+    ports: ['127.0.0.1:5432:5432']
+    networks: [data, host-access]
+  redis:
+    ports: ['127.0.0.1:6379:6379']
+    networks: [data, host-access]
+
+networks:
+  host-access: {}
