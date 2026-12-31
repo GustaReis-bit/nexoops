@@ -1,0 +1,19 @@
+import { type DynamicModule, Module } from '@nestjs/common';
+import { createLoggerParams, InfrastructureModule } from '@nexoops/backend';
+import { LoggerModule } from 'nestjs-pino';
+import type { ApiEnv } from './config/env.js';
+import { HealthModule } from './health/health.module.js';
+
+@Module({})
+export class AppModule {
+  static forRoot(env: ApiEnv): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        LoggerModule.forRoot(createLoggerParams('nexoops-api', env)),
+        InfrastructureModule.forRoot(env),
+        HealthModule,
+      ],
+    };
+  }
+}
