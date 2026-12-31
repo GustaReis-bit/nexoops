@@ -1,0 +1,21 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Só estes pacotes podem executar scripts de instalação.
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - '@swc/core'
+  - prisma
+ignoredBuiltDependencies:
+  - '@parcel/watcher'
+  - '@scarf/scarf'
+  - msgpackr-extract
+
+# O @prisma/client declara a CLI do Prisma como peer opcional. Sem esta remoção, a CLI e as
+# dependências dela (mais de 200 MB) iriam para as imagens de produção da API e do worker.
+overrides:
+  '@prisma/client>prisma': '-'
+  # Correções de segurança em dependências da CLI do Prisma, usada só em desenvolvimento e migrations.
+  effect@<3.22.1: ^3.22.1
+  mysql2@<3.25.0: ^3.25.0

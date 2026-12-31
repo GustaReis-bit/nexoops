@@ -1,0 +1,37 @@
+{
+  "name": "nexoops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Plataforma de monitoramento e observabilidade de APIs (projeto de portfólio).",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "pnpm build:packages && pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm -r build",
+    "build:packages": "pnpm --filter \"./packages/*\" build",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "test": "pnpm build:packages && pnpm -r test",
+    "test:integration": "pnpm build:packages && pnpm --workspace-concurrency=1 -r test:integration",
+    "infra:up": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait postgres redis",
+    "infra:down": "docker compose -f docker-compose.yml -f docker-compose.dev.yml down",
+    "db:generate": "pnpm --filter @nexoops/backend db:generate",
+    "db:migrate": "pnpm --filter @nexoops/backend db:migrate",
+    "db:deploy": "pnpm --filter @nexoops/backend db:deploy"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.3.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0"
+  }
+}
