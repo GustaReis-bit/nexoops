@@ -31,3 +31,36 @@ export interface ApiErrorResponse {
   requestId: string;
   timestamp: string;
 }
+
+export type UserRole = 'ADMINISTRATOR' | 'OPERATOR' | 'VIEWER';
+export type UserStatus = 'ACTIVE' | 'DISABLED';
+
+/** Visão de um usuário devolvida pela API. Nunca inclui o hash da senha. */
+export interface UserResponse {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  createdAt: string;
+}
+
+/** O refresh token não aparece aqui: ele vai só no cookie HttpOnly. */
+export interface AuthResponse {
+  accessToken: string;
+  /** Validade do access token, em segundos. */
+  expiresIn: number;
+  user: UserResponse;
+}
+
+export interface SetupStatusResponse {
+  /** Verdadeiro enquanto não existe nenhum usuário. */
+  setupRequired: boolean;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
