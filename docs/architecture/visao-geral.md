@@ -1,6 +1,6 @@
 # Arquitetura
 
-Estado ao fim da Fase 1. As linhas tracejadas são da Fase 4.
+Estado ao fim da Fase 2. As linhas tracejadas são da Fase 4.
 
 ```mermaid
 flowchart LR
@@ -25,5 +25,8 @@ flowchart LR
 - **Request ID:** toda resposta traz `x-request-id`, repetido nos logs e no corpo dos erros. Um ID recebido só é aceito se tiver formato seguro.
 - **Logs:** JSON estruturado. Headers, cookies, corpo e query string nunca são registrados.
 - **Erros:** formato único, definido em `ApiErrorResponse` (`packages/shared`).
+- **Acesso:** toda rota exige login, exceto as marcadas com `@Public`. `@Roles` restringe por papel. Veja a [decisão 0004](../decisions/0004-sessoes-e-papeis.md).
+- **Rate limiting:** por IP, com contadores no Redis. Sem Redis, as rotas limitadas respondem 503.
+- **Cache:** toda resposta da API leva `Cache-Control: no-store`.
 - **Configuração:** validada na inicialização. O processo não sobe com variáveis inválidas, e o erro não mostra os valores.
 - **Desligamento:** em SIGTERM, o worker espera os jobs ativos antes de fechar as conexões.
