@@ -1,13 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import { parseEnv, PrismaService } from '@nexoops/backend';
+import { PrismaService } from '@nexoops/backend';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/app.setup.js';
-import { apiEnvSchema } from '../src/config/env.js';
+import { createIntegrationApp } from './support/integration-app.js';
 
 describe('API com PostgreSQL e Redis reais', () => {
   let app: INestApplication<App>;
@@ -16,17 +13,7 @@ describe('API com PostgreSQL e Redis reais', () => {
   const user = { name: 'Teste', email, passwordHash: 'hash-de-teste' };
 
   beforeAll(async () => {
-    const env = parseEnv(apiEnvSchema, {
-      ...process.env,
-      NODE_ENV: 'test',
-      LOG_LEVEL: 'silent',
-    });
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule.forRoot(env)],
-    }).compile();
-    app = moduleRef.createNestApplication();
-    configureApp(app, env);
-    await app.init();
+    app = await createIntegrationApp();
     prisma = app.get(PrismaService);
   });
 

@@ -7,6 +7,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
+import { Public } from '../src/auth/auth.decorators.js';
 import { apiEnvSchema } from '../src/config/env.js';
 
 class SampleDto {
@@ -15,6 +16,7 @@ class SampleDto {
   amount!: number;
 }
 
+@Public(true)
 @Controller('sample')
 class SampleController {
   @Post()
@@ -37,6 +39,7 @@ const env = parseEnv(apiEnvSchema, {
   DATABASE_URL: 'postgresql://unused:unused@localhost:1/unused',
   REDIS_URL: 'redis://localhost:1',
   WEB_ORIGIN: 'https://painel.example.com',
+  JWT_SECRET: 'segredo-usado-somente-nos-testes-1234',
 });
 
 describe('API (dependências simuladas)', () => {

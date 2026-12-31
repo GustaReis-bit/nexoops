@@ -8,5 +8,7 @@ loadDotEnv();
 export default {
   ...preset,
   testMatch: ['<rootDir>/test/**/*.int-spec.ts'],
+  globalSetup: '<rootDir>/test/support/database-setup.js',
+  globalTeardown: '<rootDir>/test/support/database-teardown.js',
   testTimeout: 15_000,
 };
