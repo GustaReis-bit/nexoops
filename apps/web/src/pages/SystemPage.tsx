@@ -1,6 +1,7 @@
 import type { ReadinessResponse } from '@nexoops/shared';
 import { useQuery } from '@tanstack/react-query';
 import { fetchReadiness } from '../api/health.js';
+import { Button } from '../components/form.js';
 import { StatusBadge } from '../components/StatusBadge.js';
 
 const DEPENDENCY_LABELS: Record<string, string> = { database: 'PostgreSQL', redis: 'Redis' };
@@ -20,14 +21,9 @@ export function SystemPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Sistema</h1>
           <p className="mt-1 text-sm text-muted">Estado da API do NexoOps e das dependências.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => void query.refetch()}
-          disabled={query.isFetching}
-          className="rounded-md border border-line px-3 py-2 text-sm hover:border-accent disabled:opacity-60"
-        >
+        <Button onClick={() => void query.refetch()} disabled={query.isFetching}>
           {query.isFetching ? 'Verificando…' : 'Verificar agora'}
-        </button>
+        </Button>
       </header>
       {/* Um erro na última consulta vence dados antigos: não mostrar "disponível" sem confirmação. */}
       {query.isError ? (

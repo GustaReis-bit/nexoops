@@ -3,6 +3,7 @@ import preset from '../../jest.preset.js';
 export default {
   ...preset,
   testEnvironment: 'jsdom',
+  setupFiles: ['<rootDir>/test/setup.js'],
   testMatch: ['<rootDir>/test/**/*.spec.tsx'],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   transform: {
