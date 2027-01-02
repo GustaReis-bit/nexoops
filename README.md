@@ -4,7 +4,7 @@ Plataforma de monitoramento de disponibilidade e desempenho de APIs HTTP/HTTPS.
 
 > Projeto demonstrativo de portfólio. Não é um serviço de monitoramento crítico pronto para produção.
 
-**Situação:** Fase 1 de 9 (Fundação) concluída. O ambiente sobe completo, com API, worker, interface, banco e fila. Login, monitores e verificações ainda não existem.
+**Situação:** Fase 2 de 9 (Identidade e acesso) concluída. O ambiente sobe completo, com login, usuários e papéis. Monitores e verificações ainda não existem.
 
 ## Stack
 
@@ -22,7 +22,7 @@ Plataforma de monitoramento de disponibilidade e desempenho de APIs HTTP/HTTPS.
 Requer Docker com Compose v2.
 
 ```bash
-cp .env.example .env   # troque as senhas
+cp .env.example .env   # troque as senhas, o JWT_SECRET e o SETUP_TOKEN
 docker compose up --build --wait
 ```
 
@@ -31,6 +31,8 @@ docker compose up --build --wait
 | http://localhost:8080              | Interface web    |
 | http://localhost:3000/docs         | Swagger          |
 | http://localhost:3000/health/ready | Readiness da API |
+
+No primeiro acesso, abra a interface e siga o link **Criar o administrador**. O código de instalação pedido é o `SETUP_TOKEN` do `.env`. Os demais usuários são cadastrados pelo administrador, na tela Usuários.
 
 Para ver a detecção de falhas, rode `docker compose stop redis`, observe a interface e depois `docker compose start redis`.
 
@@ -58,15 +60,18 @@ pnpm dev               # interface em http://localhost:5173
 
 ## Variáveis de ambiente
 
-| Variável                              | Uso                                             | Padrão                  |
-| ------------------------------------- | ----------------------------------------------- | ----------------------- |
-| `POSTGRES_USER`, `POSTGRES_DB`        | Container do PostgreSQL                         | `nexoops`               |
-| `POSTGRES_PASSWORD`, `REDIS_PASSWORD` | Senhas dos containers                           | obrigatórias            |
-| `DATABASE_URL`, `REDIS_URL`           | Conexões fora do Docker                         | obrigatórias            |
-| `LOG_LEVEL`                           | Nível de log                                    | `info`                  |
-| `API_PORT`, `WORKER_PORT`             | Portas HTTP; a do worker serve só health checks | `3000`, `3001`          |
-| `WEB_ORIGIN`                          | Única origem aceita pelo CORS                   | `http://localhost:5173` |
-| `SWAGGER_ENABLED`                     | Publica o Swagger em `/docs`                    | `true`                  |
+| Variável                              | Uso                                                        | Padrão                  |
+| ------------------------------------- | ---------------------------------------------------------- | ----------------------- |
+| `POSTGRES_USER`, `POSTGRES_DB`        | Container do PostgreSQL                                    | `nexoops`               |
+| `POSTGRES_PASSWORD`, `REDIS_PASSWORD` | Senhas dos containers                                      | obrigatórias            |
+| `DATABASE_URL`, `REDIS_URL`           | Conexões fora do Docker                                    | obrigatórias            |
+| `JWT_SECRET`                          | Assina os access tokens; mínimo de 32 caracteres           | obrigatória             |
+| `SETUP_TOKEN`                         | Código para criar o primeiro administrador; vazio desativa | vazio                   |
+| `LOG_LEVEL`                           | Nível de log                                               | `info`                  |
+| `API_PORT`, `WORKER_PORT`             | Portas HTTP; a do worker serve só health checks            | `3000`, `3001`          |
+| `WEB_ORIGIN`                          | Única origem aceita pelo CORS                              | `http://localhost:5173` |
+| `TRUST_PROXY_HOPS`                    | Quantos proxies confiáveis há na frente da API             | `0`                     |
+| `SWAGGER_ENABLED`                     | Publica o Swagger em `/docs`                               | `true`                  |
 
 ## Estrutura
 
@@ -84,9 +89,12 @@ docs              Arquitetura, banco e decisões
 
 - [Arquitetura](docs/architecture/visao-geral.md)
 - [Banco de dados](docs/database/modelo.md)
-- Decisões: [monólito modular](docs/decisions/0001-monolito-modular-com-worker.md), [filas](docs/decisions/0002-filas-com-bullmq.md) e [proteção contra SSRF](docs/decisions/0003-protecao-contra-ssrf.md)
+- Decisões: [monólito modular](docs/decisions/0001-monolito-modular-com-worker.md), [filas](docs/decisions/0002-filas-com-bullmq.md), [proteção contra SSRF](docs/decisions/0003-protecao-contra-ssrf.md) e [sessões e papéis](docs/decisions/0004-sessoes-e-papeis.md)
 
 ## Limitações conhecidas
 
-- Ainda sem autenticação e rate limiting (Fase 2). As portas são publicadas só em `localhost`.
+- Não há recuperação de senha por e-mail: o envio de e-mails chega na Fase 7.
+- As ações administrativas vão só para o log. A tabela de auditoria ainda não existe.
+- O rate limiting é por IP e não detém um ataque distribuído.
+- As portas são publicadas só em `localhost`.
 - O ambiente local não usa HTTPS.

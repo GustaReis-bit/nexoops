@@ -14,8 +14,20 @@ erDiagram
     timestamptz created_at
     timestamptz updated_at
   }
+  refresh_sessions {
+    uuid id PK "UUID v7"
+    uuid user_id FK
+    char token_hash "SHA-256 do segredo atual"
+    char previous_token_hash "tolerância de 10 s"
+    timestamptz rotated_at
+    timestamptz expires_at
+    timestamptz revoked_at
+    timestamptz created_at
+  }
+  users ||--o{ refresh_sessions : abre
 ```
 
 - A restrição `users_email_lowercase` impede contas duplicadas que diferem só por maiúsculas. Ela foi escrita à mão na migration, porque o Prisma não representa `CHECK` no schema.
+- `refresh_sessions` tem uma linha por login. As sessões vencidas de um usuário são apagadas no próximo login dele.
 - O papel padrão é o de menor privilégio.
 - Migrations já aplicadas não são editadas. Para mudar o schema, rode `pnpm db:migrate --name <descricao>`.

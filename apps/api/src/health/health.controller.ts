@@ -1,4 +1,4 @@
-import { Controller, Get, Header, Res } from '@nestjs/common';
+import { Controller, Get, Res } from '@nestjs/common';
 import {
   ApiExtraModels,
   ApiOkResponse,
@@ -8,16 +8,17 @@ import {
 } from '@nestjs/swagger';
 import { HealthService } from '@nexoops/backend';
 import type { Response } from 'express';
+import { Public } from '../auth/auth.decorators.js';
 import { DependencyCheckDto, LivenessDto, ReadinessDto } from './health.dto.js';
 
 @ApiTags('health')
 @ApiExtraModels(DependencyCheckDto)
+@Public(true)
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}
 
   @Get('live')
-  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Liveness: o processo da API responde' })
   @ApiOkResponse({ type: LivenessDto })
   live(): LivenessDto {
@@ -25,7 +26,6 @@ export class HealthController {
   }
 
   @Get('ready')
-  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Readiness: PostgreSQL e Redis estão acessíveis' })
   @ApiOkResponse({ type: ReadinessDto })
   @ApiServiceUnavailableResponse({ type: ReadinessDto })

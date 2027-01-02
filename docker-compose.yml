@@ -64,6 +64,10 @@ services:
       API_PORT: 3000
       WEB_ORIGIN: http://localhost:8080
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      # O nginx do serviço web, que informa o IP do cliente em X-Forwarded-For.
+      TRUST_PROXY_HOPS: 1
     ports: ['127.0.0.1:3000:3000']
     networks: [data, frontend]
     depends_on: &backend-dependencies
