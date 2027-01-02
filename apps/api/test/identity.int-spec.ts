@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -6,14 +5,10 @@ import { PrismaService } from '@nexoops/backend';
 import type { ApiErrorResponse, AuthResponse, UserResponse, UserRole } from '@nexoops/shared';
 import request, { type Response } from 'supertest';
 import type { App } from 'supertest/types.js';
-import { createIntegrationApp, SETUP_TOKEN } from './support/integration-app.js';
+import { createIntegrationApp, randomIp, SETUP_TOKEN } from './support/integration-app.js';
 
 const PASSWORD = 'senha-de-teste-123';
 const ADMIN = { name: 'Ada', email: 'ada@example.com', password: PASSWORD };
-
-/** IP novo a cada chamada, para que só o teste de rate limiting esbarre no limite. */
-const randomIp = () =>
-  `2001:db8::${randomBytes(2).toString('hex')}:${randomBytes(2).toString('hex')}`;
 
 interface Login {
   token: string;

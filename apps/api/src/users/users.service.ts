@@ -6,13 +6,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, PrismaService } from '@nexoops/backend';
+import type { PaginationQueryDto } from '../common/pagination.dto.js';
 import { PasswordService } from './password.service.js';
-import type {
-  ChangePasswordDto,
-  CreateUserDto,
-  ListUsersQueryDto,
-  UpdateUserDto,
-} from './users.dto.js';
+import type { ChangePasswordDto, CreateUserDto, UpdateUserDto } from './users.dto.js';
 
 type User = Prisma.UserGetPayload<object>;
 
@@ -36,7 +32,7 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
-  async list({ page, pageSize }: ListUsersQueryDto): Promise<{ items: User[]; total: number }> {
+  async list({ page, pageSize }: PaginationQueryDto): Promise<{ items: User[]; total: number }> {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.user.findMany({
         orderBy: [{ name: 'asc' }, { id: 'asc' }],

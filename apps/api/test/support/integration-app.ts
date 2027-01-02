@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { parseEnv } from '@nexoops/backend';
@@ -7,6 +8,10 @@ import { configureApp } from '../../src/app.setup.js';
 import { apiEnvSchema } from '../../src/config/env.js';
 
 export const SETUP_TOKEN = 'codigo-usado-nos-testes';
+
+/** IP novo a cada chamada, para que só o teste de rate limiting esbarre no limite. */
+export const randomIp = () =>
+  `2001:db8::${randomBytes(2).toString('hex')}:${randomBytes(2).toString('hex')}`;
 
 /** API completa, ligada ao PostgreSQL e ao Redis reais. */
 export async function createIntegrationApp(): Promise<INestApplication<App>> {
