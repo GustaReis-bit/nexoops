@@ -1,6 +1,6 @@
 # Arquitetura
 
-Estado ao fim da Fase 2. As linhas tracejadas são da Fase 4.
+Estado ao fim da Fase 3. As linhas tracejadas são da Fase 4.
 
 ```mermaid
 flowchart LR

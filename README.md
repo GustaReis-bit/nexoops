@@ -4,7 +4,7 @@ Plataforma de monitoramento de disponibilidade e desempenho de APIs HTTP/HTTPS.
 
 > Projeto demonstrativo de portfólio. Não é um serviço de monitoramento crítico pronto para produção.
 
-**Situação:** Fase 2 de 9 (Identidade e acesso) concluída. O ambiente sobe completo, com login, usuários e papéis. Monitores e verificações ainda não existem.
+**Situação:** Fase 3 de 9 (Monitores) concluída. Já é possível cadastrar, editar, pausar e arquivar monitores. As verificações automáticas chegam na Fase 4; até lá, todo monitor ativo aparece como "Sem dados".
 
 ## Stack
 
@@ -89,10 +89,13 @@ docs              Arquitetura, banco e decisões
 
 - [Arquitetura](docs/architecture/visao-geral.md)
 - [Banco de dados](docs/database/modelo.md)
-- Decisões: [monólito modular](docs/decisions/0001-monolito-modular-com-worker.md), [filas](docs/decisions/0002-filas-com-bullmq.md), [proteção contra SSRF](docs/decisions/0003-protecao-contra-ssrf.md) e [sessões e papéis](docs/decisions/0004-sessoes-e-papeis.md)
+- Decisões: [monólito modular](docs/decisions/0001-monolito-modular-com-worker.md), [filas](docs/decisions/0002-filas-com-bullmq.md), [proteção contra SSRF](docs/decisions/0003-protecao-contra-ssrf.md), [sessões e papéis](docs/decisions/0004-sessoes-e-papeis.md) e [cadastro de monitores](docs/decisions/0005-cadastro-de-monitores.md)
 
 ## Limitações conhecidas
 
+- Os monitores ainda não são verificados: nenhuma requisição sai do NexoOps antes da Fase 4.
+- Não é possível monitorar endpoints que exigem autenticação, porque o NexoOps não guarda credenciais.
+- A instalação aceita até 50 monitores não arquivados.
 - Não há recuperação de senha por e-mail: o envio de e-mails chega na Fase 7.
 - As ações administrativas vão só para o log. A tabela de auditoria ainda não existe.
 - O rate limiting é por IP e não detém um ataque distribuído.
