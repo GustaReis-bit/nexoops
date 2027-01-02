@@ -26,11 +26,11 @@ import {
 } from '@nestjs/swagger';
 import { CurrentSession, Roles } from '../auth/auth.decorators.js';
 import type { ActiveSession } from '../auth/sessions.service.js';
+import { PaginationQueryDto } from '../common/pagination.dto.js';
 import { RateLimit } from '../common/rate-limit.guard.js';
 import {
   ChangePasswordDto,
   CreateUserDto,
-  ListUsersQueryDto,
   toUserDto,
   UpdateUserDto,
   UserDto,
@@ -71,7 +71,7 @@ export class UsersController {
   @ApiOperation({ summary: 'Lista os usuários' })
   @ApiOkResponse({ type: UserPageDto })
   @ApiForbiddenResponse()
-  async list(@Query() query: ListUsersQueryDto): Promise<UserPageDto> {
+  async list(@Query() query: PaginationQueryDto): Promise<UserPageDto> {
     const { items, total } = await this.users.list(query);
     return { items: items.map(toUserDto), total, page: query.page, pageSize: query.pageSize };
   }

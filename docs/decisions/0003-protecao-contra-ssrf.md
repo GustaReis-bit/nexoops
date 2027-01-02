@@ -1,6 +1,6 @@
 # 0003: Proteção contra SSRF
 
-**Status:** política aceita. A implementação e os testes são da Fase 4, junto com o módulo `probe`.
+**Status:** política aceita. A validação do cadastro (itens 1, 6 e 7) foi implementada na Fase 3. A proteção na execução é da Fase 4, junto com o módulo `probe`.
 
 Nenhuma URL informada por usuário é acessada até lá.
 
@@ -17,6 +17,12 @@ O worker fará requisições a endereços escolhidos por usuários. Sem proteç�
 5. Limitar o tempo total, o tamanho da resposta e a concorrência.
 6. Bloquear headers perigosos, como `Host`, e nunca enviar credenciais internas.
 7. Validar no cadastro, para dar retorno rápido, e novamente em cada execução, que é a proteção de fato.
+
+## O que o cadastro já faz
+
+`normalizeTargetUrl`, em `packages/backend`, recusa outros esquemas, credenciais na URL, IPs que não são públicos, nomes sem ponto (como `redis`) e os sufixos `localhost`, `local`, `internal` e `home.arpa`. Ela normaliza antes de checar, então `http://127.1` e `http://2130706433` também são barrados.
+
+O cadastro **não consulta o DNS**. Um nome público que aponta para um IP interno é aceito nele e precisa ser barrado na execução, com `isPublicAddress` sobre cada IP resolvido.
 
 ## O que o Docker Compose já faz
 

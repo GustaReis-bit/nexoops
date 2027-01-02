@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode, useId } from 'react';
+import { Link } from 'react-router';
 
 const CONTROL =
   'w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm text-ink disabled:opacity-60';
@@ -30,6 +31,18 @@ export function Field({
   );
 }
 
+export function TextArea({ label, ...textarea }: { label: string } & ComponentProps<'textarea'>) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
+        {label}
+      </label>
+      <textarea id={id} rows={2} className={CONTROL} {...textarea} />
+    </div>
+  );
+}
+
 /** Campo de senha nova, com as mesmas regras da API. */
 export function NewPasswordField(props: { label: string; name: string }) {
   return (
@@ -48,21 +61,28 @@ export function Select({ className = '', ...props }: ComponentProps<'select'>) {
   return <select className={`${CONTROL} ${className}`} {...props} />;
 }
 
+type ButtonVariant = 'primary' | 'secondary';
+
+const buttonClass = (variant: ButtonVariant) =>
+  `rounded-md border px-3 py-2 text-sm disabled:opacity-60 ${
+    variant === 'primary'
+      ? 'border-accent bg-accent font-medium text-canvas hover:brightness-110'
+      : 'border-line hover:border-accent'
+  }`;
+
 export function Button({
   variant = 'secondary',
   ...props
-}: { variant?: 'primary' | 'secondary' } & ComponentProps<'button'>) {
-  const style =
-    variant === 'primary'
-      ? 'border-accent bg-accent font-medium text-canvas hover:brightness-110'
-      : 'border-line hover:border-accent';
-  return (
-    <button
-      type="button"
-      className={`rounded-md border px-3 py-2 text-sm disabled:opacity-60 ${style}`}
-      {...props}
-    />
-  );
+}: { variant?: ButtonVariant } & ComponentProps<'button'>) {
+  return <button type="button" className={buttonClass(variant)} {...props} />;
+}
+
+/** Link com a aparência de um botão. */
+export function ButtonLink({
+  variant = 'secondary',
+  ...props
+}: { variant?: ButtonVariant } & ComponentProps<typeof Link>) {
+  return <Link className={buttonClass(variant)} {...props} />;
 }
 
 export function ErrorMessage({ children }: { children: ReactNode }) {

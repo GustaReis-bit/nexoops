@@ -2,6 +2,9 @@ import type { ApiErrorResponse, AuthResponse } from '@nexoops/shared';
 
 const BASE = '/api';
 
+/** Itens por página em todas as listagens. */
+export const PAGE_SIZE = 20;
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,

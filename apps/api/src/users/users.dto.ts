@@ -1,12 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { type Prisma, UserRole, UserStatus } from '@nexoops/backend';
 import type { PaginatedResponse, UserResponse } from '@nexoops/shared';
-import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { IsEnum, IsString, MaxLength } from 'class-validator';
 import {
   IsEmailAddress,
   IsNewPassword,
-  IsPersonName,
+  IsDisplayName,
+  IsPresent,
   PASSWORD_MAX_LENGTH,
 } from '../common/validators.js';
 
@@ -59,25 +59,9 @@ export class UserPageDto implements PaginatedResponse<UserDto> {
   pageSize!: number;
 }
 
-export class ListUsersQueryDto {
-  @ApiPropertyOptional({ type: 'integer', minimum: 1, maximum: 10_000, default: 1 })
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(10_000)
-  page = 1;
-
-  @ApiPropertyOptional({ type: 'integer', minimum: 1, maximum: 100, default: 20 })
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  pageSize = 20;
-}
-
 export class CreateUserDto {
   @ApiProperty({ type: String, maxLength: 120 })
-  @IsPersonName()
+  @IsDisplayName()
   name!: string;
 
   @ApiProperty({ type: String, format: 'email' })
@@ -92,9 +76,6 @@ export class CreateUserDto {
   @IsEnum(UserRole, ROLE_MESSAGE)
   role!: UserRole;
 }
-
-/** Só undefined conta como ausente: null é rejeitado, porque as colunas são obrigatórias. */
-const IsPresent = () => ValidateIf((_, value: unknown) => value !== undefined);
 
 export class UpdateUserDto {
   @ApiPropertyOptional({ enum: UserRole })

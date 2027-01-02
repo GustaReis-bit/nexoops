@@ -22,8 +22,8 @@ export function RequireSession() {
   return <Outlet />;
 }
 
-export function RequireRole({ role }: { role: UserRole }) {
-  if (useCurrentUser().role === role) return <Outlet />;
+export function RequireRole({ roles }: { roles: UserRole[] }) {
+  if (roles.includes(useCurrentUser().role)) return <Outlet />;
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Acesso restrito</h1>

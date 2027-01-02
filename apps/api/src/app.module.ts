@@ -4,6 +4,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module.js';
 import type { ApiEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
+import { MonitorsModule } from './monitors/monitors.module.js';
 
 @Module({})
 export class AppModule {
@@ -14,6 +15,7 @@ export class AppModule {
         LoggerModule.forRoot(createLoggerParams('nexoops-api', env)),
         InfrastructureModule.forRoot(env),
         AuthModule.forRoot(env),
+        MonitorsModule,
         HealthModule,
       ],
     };

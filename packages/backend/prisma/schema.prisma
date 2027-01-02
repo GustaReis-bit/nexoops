@@ -24,6 +24,23 @@ enum UserStatus {
   @@map("user_status")
 }
 
+enum MonitorMethod {
+  GET
+  HEAD
+
+  @@map("monitor_method")
+}
+
+enum MonitorState {
+  UNKNOWN
+  UP
+  DEGRADED
+  DOWN
+  PAUSED
+
+  @@map("monitor_state")
+}
+
 model User {
   id           String     @id @default(uuid(7)) @db.Uuid
   name         String     @db.VarChar(120)
@@ -36,6 +53,7 @@ model User {
   updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   refreshSessions RefreshSession[]
+  monitors        Monitor[]
 
   @@map("users")
 }
@@ -57,4 +75,32 @@ model RefreshSession {
 
   @@index([userId])
   @@map("refresh_sessions")
+}
+
+/// As regras entre campos ficam em restrições CHECK, escritas à mão na migration.
+model Monitor {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  name             String        @db.VarChar(120)
+  description      String?       @db.VarChar(500)
+  url              String        @db.VarChar(2048)
+  method           MonitorMethod @default(GET)
+  intervalSeconds  Int           @map("interval_seconds")
+  timeoutMs        Int           @map("timeout_ms")
+  expectedStatuses Int[]         @map("expected_statuses")
+  /// Trecho que o corpo da resposta precisa conter. Não se aplica a HEAD.
+  expectedText     String?       @map("expected_text") @db.VarChar(200)
+  /// Lista de { name, value }. Headers de autenticação são recusados no cadastro.
+  headers          Json          @default("[]")
+  isActive         Boolean       @default(true) @map("is_active")
+  currentState     MonitorState  @default(UNKNOWN) @map("current_state")
+  createdById      String        @map("created_by") @db.Uuid
+  /// Monitores não são excluídos, para preservar o histórico.
+  archivedAt       DateTime?     @map("archived_at") @db.Timestamptz(3)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([archivedAt, name])
+  @@map("monitors")
 }

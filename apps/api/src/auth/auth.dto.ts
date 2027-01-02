@@ -4,7 +4,7 @@ import { IsString, MaxLength } from 'class-validator';
 import {
   IsEmailAddress,
   IsNewPassword,
-  IsPersonName,
+  IsDisplayName,
   PASSWORD_MAX_LENGTH,
 } from '../common/validators.js';
 import { UserDto } from '../users/users.dto.js';
@@ -26,7 +26,7 @@ export class RegisterDto {
   setupToken!: string;
 
   @ApiProperty({ type: String, maxLength: 120 })
-  @IsPersonName()
+  @IsDisplayName()
   name!: string;
 
   @ApiProperty({ type: String, format: 'email' })

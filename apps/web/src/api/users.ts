@@ -1,5 +1,5 @@
 import type { PaginatedResponse, UserResponse, UserRole, UserStatus } from '@nexoops/shared';
-import { request } from './client.js';
+import { PAGE_SIZE, request } from './client.js';
 
 export interface NewUser {
   name: string;
@@ -7,8 +7,6 @@ export interface NewUser {
   password: string;
   role: UserRole;
 }
-
-export const PAGE_SIZE = 20;
 
 export const listUsers = (page: number) =>
   request<PaginatedResponse<UserResponse>>('GET', `/users?page=${page}&pageSize=${PAGE_SIZE}`);
