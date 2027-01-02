@@ -1,55 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import type { AuthResponse, UserResponse, UserRole } from '@nexoops/shared';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
-import { setAccessToken } from '../src/api/client.js';
-import { App } from '../src/App.js';
-import { SessionProvider } from '../src/auth/SessionProvider.js';
-
-const person = (id: string, name: string, role: UserRole): UserResponse => ({
-  id,
-  name,
-  email: `${name.toLowerCase()}@example.com`,
-  role,
-  status: 'ACTIVE',
-  createdAt: '2026-12-31T12:00:00.000Z',
-});
-const auth = (role: UserRole, accessToken = 'token-1'): AuthResponse => ({
-  accessToken,
-  expiresIn: 900,
-  user: person('1', 'Ada', role),
-});
-
-type Handler = (init: RequestInit) => [status: number, body?: unknown];
-/** Respostas da API simulada, por "MÉTODO /rota". */
-let routes: Record<string, Handler>;
-const fetchMock = jest.fn<typeof fetch>();
-globalThis.fetch = fetchMock;
-
-const calls = (route: string) =>
-  fetchMock.mock.calls.filter(([url, init]) => `${init?.method} ${url as string}` === route);
-
-let client: QueryClient;
-function renderApp(path: string) {
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[path]}>
-        <SessionProvider>
-          <App />
-        </SessionProvider>
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
-}
-
-const fill = (label: string, value: string) =>
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { auth, calls, cleanupApp, fill, mockApi, person, renderApp } from './support/app.js';
 
 describe('Acesso', () => {
+  let routes: ReturnType<typeof mockApi>;
+
   beforeEach(() => {
-    routes = {
+    routes = mockApi({
       'POST /api/auth/refresh': () => [401, { message: 'Sessão expirada.' }],
       'GET /api/auth/setup': () => [200, { setupRequired: false }],
       'GET /api/users?page=1&pageSize=20': () => [
@@ -61,22 +18,10 @@ describe('Acesso', () => {
           pageSize: 20,
         },
       ],
-    };
-    fetchMock.mockImplementation((url, init) => {
-      const [status, body] = routes[`${init?.method} ${url as string}`]?.(init ?? {}) ?? [404];
-      return Promise.resolve({
-        status,
-        ok: status < 400,
-        json: () => Promise.resolve(body),
-      } as Response);
     });
   });
 
-  afterEach(() => {
-    cleanup();
-    client.clear();
-    setAccessToken(null);
-  });
+  afterEach(cleanupApp);
 
   it('leva ao login, mostra o erro e volta à tela pedida depois de entrar', async () => {
     routes['POST /api/auth/login'] = ({ body }) =>

@@ -7,6 +7,7 @@ import { ROLE_LABELS } from './roles.js';
 
 const NAVIGATION = [
   { to: '/', label: 'Sistema', adminOnly: false },
+  { to: '/monitores', label: 'Monitores', adminOnly: false },
   { to: '/usuarios', label: 'Usuários', adminOnly: true },
   { to: '/perfil', label: 'Perfil', adminOnly: false },
 ];
@@ -30,13 +31,13 @@ export function Layout() {
           <img src="/favicon.svg" alt="" className="size-6" />
           NexoOps
         </div>
-        <nav aria-label="Principal">
+        <nav aria-label="Principal" className="max-w-full overflow-x-auto">
           <ul className="flex gap-1 md:flex-col">
             {items.map(({ to, label }) => (
               <li key={to}>
                 <NavLink
                   to={to}
-                  end
+                  end={to === '/'}
                   className="block rounded-md px-3 py-2 text-sm text-muted hover:text-ink aria-[current=page]:bg-canvas aria-[current=page]:text-accent"
                 >
                   {label}
